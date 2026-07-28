@@ -1,0 +1,480 @@
+/* ==========================================================================
+   tasks.js — a to-do console styled like a code editor
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+    --ink-950: #10131A;
+    --ink-900: #191D26;
+    --ink-800: #232834;
+    --ink-700: #2E3542;
+    --line: #313847;
+
+    --amber: #E8A33D;
+    --amber-dim: #96702c;
+    --mint: #4FD1AE;
+    --coral: #E8654B;
+    --blue: #6FA8E8;
+
+    --paper: #ECEDEE;
+    --paper-dim: #8A93A3;
+
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+
+    --radius: 10px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background: var(--ink-950);
+    color: var(--paper);
+    font-family: var(--sans);
+    min-height: 100vh;
+    background-image:
+        radial-gradient(circle at 15% 0%, rgba(232, 163, 61, 0.06), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(79, 209, 174, 0.05), transparent 40%);
+}
+
+::selection {
+    background: var(--amber);
+    color: var(--ink-950);
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--ink-900);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--ink-700);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--line);
+}
+
+/* ---------- editor chrome / faux tab bar ---------- */
+
+.editor-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 1100px;
+    margin: 40px auto 0;
+    padding: 12px 18px;
+    background: var(--ink-900);
+    border: 1px solid var(--line);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+}
+
+.editor-dots {
+    display: flex;
+    gap: 7px;
+    margin-right: 6px;
+}
+
+.dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+}
+
+.dot.red {
+    background: #E8654B;
+}
+
+.dot.yellow {
+    background: #E8A33D;
+}
+
+.dot.green {
+    background: #4FD1AE;
+}
+
+.editor-filename {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--paper-dim);
+    letter-spacing: .02em;
+}
+
+.editor-filename .cursor {
+    display: inline-block;
+    width: 7px;
+    height: 14px;
+    background: var(--amber);
+    margin-left: 4px;
+    vertical-align: middle;
+    animation: blink 1.1s steps(1) infinite;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* ---------- shell ---------- */
+
+.shell {
+    max-width: 1100px;
+    margin: 0 auto 60px;
+    border: 1px solid var(--line);
+    border-radius: 0 0 12px 12px;
+    background: var(--ink-900);
+    padding: 36px;
+}
+
+.shell-heading {
+    font-family: var(--mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: var(--paper-dim);
+    margin: 0 0 24px;
+}
+
+.shell-heading span {
+    color: var(--amber);
+}
+
+/* ---------- layout grid ---------- */
+
+.workspace {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+@media (max-width: 860px) {
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .editor-bar,
+    .shell {
+        margin-left: 16px;
+        margin-right: 16px;
+    }
+}
+
+/* ---------- add-task card, styled like a code snippet ---------- */
+
+.snippet {
+    background: var(--ink-950);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    position: sticky;
+    top: 24px;
+}
+
+.snippet-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--mint);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.snippet-head::before {
+    content: "+";
+    color: var(--amber);
+    font-weight: 700;
+}
+
+.snippet-body {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.field-label {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--paper-dim);
+    display: flex;
+    gap: 8px;
+}
+
+.field-label .ln {
+    color: var(--amber-dim);
+}
+
+.field input {
+    background: var(--ink-900);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 11px 13px;
+    color: var(--paper);
+    font-family: var(--sans);
+    font-size: 14.5px;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.field input::placeholder {
+    color: #5c6472;
+}
+
+.field input:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px rgba(232, 163, 61, 0.18);
+}
+
+.btn-run {
+    margin-top: 4px;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 13.5px;
+    letter-spacing: .03em;
+    background: var(--amber);
+    color: #201404;
+    cursor: pointer;
+    transition: transform .12s ease, filter .12s ease;
+}
+
+.btn-run:hover {
+    filter: brightness(1.08);
+}
+
+.btn-run:active {
+    transform: scale(0.98);
+}
+
+.btn-run:focus-visible {
+    outline: 2px solid var(--paper);
+    outline-offset: 2px;
+}
+
+/* ---------- filter tabs ---------- */
+
+.tabs {
+    display: flex;
+    gap: 4px;
+    margin: 30px 0 16px;
+    border-bottom: 1px solid var(--line);
+}
+
+.tab-btn {
+    background: transparent;
+    border: none;
+    padding: 10px 16px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--paper-dim);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color .15s ease, border-color .15s ease;
+}
+
+.tab-btn:hover {
+    color: var(--paper);
+}
+
+.tab-btn:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: -2px;
+}
+
+.tab-btn[data-accent="all"].is-active {
+    color: var(--blue);
+    border-color: var(--blue);
+}
+
+.tab-btn[data-accent="done"].is-active {
+    color: var(--mint);
+    border-color: var(--mint);
+}
+
+.tab-btn[data-accent="wait"].is-active {
+    color: var(--coral);
+    border-color: var(--coral);
+}
+
+/* ---------- task log (table) ---------- */
+
+.log-wrap {
+    background: var(--ink-950);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--sans);
+}
+
+thead th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--paper-dim);
+    font-weight: 500;
+    padding: 12px 16px;
+    background: var(--ink-900);
+    border-bottom: 1px solid var(--line);
+}
+
+tbody tr {
+    border-bottom: 1px solid var(--ink-800);
+    transition: background .12s ease;
+}
+
+tbody tr:last-child {
+    border-bottom: none;
+}
+
+tbody tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+tbody th,
+tbody td {
+    padding: 13px 16px;
+    font-weight: 400;
+    font-size: 14.5px;
+    color: var(--paper);
+    vertical-align: middle;
+}
+
+tbody th:first-child {
+    font-family: var(--mono);
+    color: var(--paper-dim);
+    width: 40px;
+}
+
+/* status text, set by the app's own text-success / text-danger classes */
+.text-success {
+    color: var(--mint);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+.text-success::before {
+    content: "✓ ";
+}
+
+.text-danger {
+    color: var(--coral);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+.text-danger::before {
+    content: "○ ";
+}
+
+/* layout utilities the app's JS relies on */
+.d-flex {
+    display: flex;
+}
+
+.gap-2 {
+    gap: 8px;
+}
+
+/* action buttons injected by the app */
+.btn {
+    border: none;
+    border-radius: 7px;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: filter .12s ease, transform .12s ease;
+}
+
+.btn:hover {
+    filter: brightness(1.15);
+}
+
+.btn:active {
+    transform: scale(0.94);
+}
+
+.btn svg {
+    width: 17px;
+    height: 17px;
+}
+
+.btn-danger {
+    background: rgba(232, 101, 75, 0.15);
+    color: var(--coral);
+}
+
+.btn-warning {
+    background: rgba(232, 163, 61, 0.15);
+    color: var(--amber);
+}
+
+/* empty state (in case a filter has no rows) */
+.log-wrap:has(tbody:empty)::after {
+    content: "// nothing here — try another filter, or add a task";
+    display: block;
+    padding: 30px 16px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--paper-dim);
+}
+
+/* footer note */
+.footnote {
+    max-width: 1100px;
+    margin: 18px auto 40px;
+    padding: 0 36px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: #4c5566;
+}
+
+@media (max-width: 500px) {
+    .shell {
+        padding: 22px;
+    }
+
+    thead th:nth-child(3),
+    tbody td:nth-child(3),
+    tbody th:nth-child(3) {
+        display: none;
+    }
+}

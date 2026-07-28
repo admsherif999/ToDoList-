@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tasks.js</title>
+    <link rel="stylesheet" href="./styles/style.css">
+</head>
+
+<body>
+
+    <div class="editor-bar">
+        <div class="editor-dots">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+        </div>
+        <div class="editor-filename">tasks.js<span class="cursor"></span></div>
+    </div>
+
+    <div class="shell">
+        <p class="shell-heading">const <span>todo</span> = require('./tasks');</p>
+
+        <div class="workspace">
+            <!-- add / update task -->
+            <div class="snippet">
+                <div class="snippet-head">new Task()</div>
+                <div class="snippet-body">
+                    <div class="field">
+                        <label class="field-label" for="taskName"><span class="ln">01</span> name</label>
+                        <input type="text" id="taskName" placeholder="e.g. Closures">
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="taskDesc"><span class="ln">02</span> description</label>
+                        <input type="text" id="taskDesc" placeholder="e.g. Functions that remember scope">
+                    </div>
+                    <button class="btn-run" id="addTask" onclick="addTask()">Add Task</button>
+                </div>
+            </div>
+
+            <!-- task list -->
+            <div>
+                <div class="tabs">
+                    <button class="tab-btn is-active" data-accent="all" id="All" onclick="displayTasks()">All Tasks</button>
+                    <button class="tab-btn" data-accent="done" id="Completed" onclick="displayTasks('Completed')">Completed</button>
+                    <button class="tab-btn" data-accent="wait" id="Waiting" onclick="displayTasks('Waiting')">Waiting</button>
+                </div>
+
+                <div class="log-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Task Name</th>
+                                <th scope="col">Task Description</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Handle</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- rows are rendered by displayTasks() in js/script.js -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p class="footnote">// data persists in localStorage — clearing site data resets the list</p>
+
+    <script>
+        // keep the active filter tab in sync with the underlying displayTasks() calls
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('is-active'));
+                btn.classList.add('is-active');
+            });
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="./js/script.js"></script>
+</body>
+
+</html>
